@@ -1,0 +1,67 @@
+services:
+  primary:
+    build:
+      context: ./primary
+    container_name: lf_primary
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: postgres
+    command:
+      - postgres
+      - "-c"
+      - "wal_level=replica"
+      - "-c"
+      - "max_wal_senders=10"
+      - "-c"
+      - "max_replication_slots=10"
+      - "-c"
+      - "hot_standby=on"
+      - "-c"
+      - "synchronous_commit=on"
+      - "-c"
+      - "synchronous_standby_names=*"
+      - "-c"
+      - "listen_addresses=*"
+      - "-c"
+      - "wal_log_hints=on"
+    volumes:
+      - primary_data:/var/lib/postgresql/data
+    ports:
+      - "55432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    # networks:
+    #   - lfnet
+
+  standby:
+    image: postgres:17
+    container_name: lf_standby
+    environment:
+      PGPASSWORD: postgres
+    depends_on:
+      primary:
+        condition: service_healthy
+    command: ["bash", "/setup-standby.sh"]
+    volumes:
+      - ./standby/setup-standby.sh:/setup-standby.sh:ro
+      - standby_data:/var/lib/postgresql/data
+    ports:
+      - "55433:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 2s
+      timeout: 3s
+      retries: 60
+    # networks:
+    #   - lfnet
+
+volumes:
+  primary_data:
+  standby_data:
+
+# networks:
+#   lfnet:
