@@ -184,8 +184,8 @@ def main():
             t.join(timeout=10)
 
     dur = time.time() - t0
-    print(f"\n[result] за {dur:.1f}s: записей={sum(progress_w)}, "
-          f"пар-снимков={sum(progress_r)}, вилок={forks}")
+    print(f"\n[result] за {dur:.1f}s: writes={sum(progress_w)}, "
+          f"read pairs={sum(progress_r)}, forks={forks}")
     if first_fork:
         k1, k2, p, s = first_fork["k1"], first_fork["k2"], first_fork["p"], first_fork["s"]
         print("\n  >>> LONG FORK DETECTED <<<")
